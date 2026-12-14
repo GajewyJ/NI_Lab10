@@ -38,6 +38,11 @@ class Manager:
         List of entries representing blacklisted tenants.
     apartment_events : list[ApartmentEvent]
         List of logged maintenance or incident events for apartments.
+
+    Example
+    -------
+        >>> manager = Manager(Parameters())
+        >>> manager.get_annual_balance(year=2024)
     """
 
     def __init__(self, parameters: Parameters):
@@ -98,6 +103,12 @@ class Manager:
         Raises
         ------
             ValueError: If ``apartment_key`` does not exist in ``self.apartments``.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.load_additional_data()
+            >>> manager.generate_apartment_events_report("A1", only_unsolved=True)
         """
         if apartment_key not in self.apartments:
             raise ValueError("Apartment key does not exist")
@@ -114,6 +125,12 @@ class Manager:
         Returns
         -------
             bool: True if every tenant references an existing apartment key, False otherwise.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_tenants_apartment_keys()
+            True
         """
         for tenant in self.tenants.values():
             if tenant.apartment not in self.apartments:
@@ -130,6 +147,11 @@ class Manager:
         Returns
         -------
             Apartment | None: The matching ``Apartment`` instance, or None if not found.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.get_apartment("A1")
         """
         return self.apartments.get(apartment_key, None)
 
@@ -151,6 +173,11 @@ class Manager:
         Raises
         ------
             ValueError: If ``month`` is provided and is outside the 1-12 range.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.get_apartment_costs("A1", year=2024, month=5)
         """
         if month is not None and (month < 1 or month > 12):
             raise ValueError("Month must be between 1 and 12")
@@ -184,6 +211,11 @@ class Manager:
         Raises
         ------
             ValueError: If ``month`` is outside the 1-12 range.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.get_settlement("A1", year=2024, month=5)
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -218,6 +250,12 @@ class Manager:
         Raises
         ------
             ValueError: If ``apartment_settlement.month`` is outside the 1-12 range.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> settlement = manager.get_settlement("A1", year=2024, month=5)
+            >>> manager.create_tenants_settlements(settlement)
         """
         if apartment_settlement.month < 1 or apartment_settlement.month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -259,6 +297,11 @@ class Manager:
         Raises
         ------
             ValueError: If ``month`` is outside the 1-12 range.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.get_debtors("A1", year=2024, month=5)
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -296,6 +339,11 @@ class Manager:
         Returns
         -------
             float: Calculated tax amount in PLN rounded to the nearest integer.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.calculate_tax(year=2024, month=5, tax_rate=0.085)
         """
         total_income = sum(
             transfer.amount_pln
@@ -310,6 +358,11 @@ class Manager:
         Returns
         -------
             float: Net deposit balance in PLN (positive means surplus, negative means deficit).
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_deposits()
         """
         total_deposits = 0.0
         total_due = 0.0
@@ -334,6 +387,11 @@ class Manager:
         Returns
         -------
             float: The annual balance in PLN.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.get_annual_balance(year=2024)
         """
         total_income = sum(
             transfer.amount_pln
@@ -361,6 +419,11 @@ class Manager:
         Raises
         ------
             ValueError: If ``month`` is outside the 1-12 range or ``apartment_key`` does not exist.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.has_any_bills("A1", year=2024, month=5)
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -381,6 +444,11 @@ class Manager:
         -------
             bool: True if every transfer is within ``[-max_refund_pln, max_transfer_pln]``,
             False otherwise.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_transfers_amount_range()
         """
         for transfer in self.transfers:
             if (
@@ -400,6 +468,11 @@ class Manager:
         Returns
         -------
             bool: True if the tenant is blacklisted, False otherwise.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_tenant_blacklist("Jan Kowalski")
         """
         return any(
             entry for entry in self.tenants_blacklist if entry.tenant == tenant_name
@@ -412,6 +485,11 @@ class Manager:
         -------
             bool: True if all transfers reference valid tenants and fall within their agreement
             period, False otherwise.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_transfers_tenant()
         """
         for transfer in self.transfers:
             if transfer.tenant not in self.tenants:
